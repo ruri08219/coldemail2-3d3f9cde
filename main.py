@@ -74,6 +74,15 @@ def check_formula(text):
     sentences = [s for s in opener.replace("Hi [Name] — saw", "Hi").split(". ") if s.strip()]
     if len(sentences) != 2:
         raise SystemExit(f"formula: opener must be 2 sentences, got {len(sentences)}")
+    # Subjects must stay short enough to read whole on a phone: the four
+    # labelled variants sit between the SUBJECT header and the blank line.
+    subject_block = text.split("SUBJECT — pick one:\n")[1].split("\n\n")[0]
+    subjects = [line for line in subject_block.splitlines() if line.strip()]
+    if len(subjects) != 4:
+        raise SystemExit(f"formula: expected 4 subject variants, got {len(subjects)}")
+    for subject in subjects:
+        if len(subject) > 60:
+            raise SystemExit(f"formula: subject over 60 chars: {subject!r}")
 
 
 def normalize(text):
